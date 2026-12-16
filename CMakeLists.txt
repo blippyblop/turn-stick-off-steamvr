@@ -157,11 +157,13 @@ if(SJT_BUILD_DRIVER)
   # Multi-config generators (MSVC) append /<CONFIG> to the plain output
   # directory properties; pin every config to the same directory so the
   # driver binary lands exactly where SteamVR looks for it (bin/<platform>/
-  # driver_<name>.*) and cmake --install matches.
+  # driver_<name>.*) and cmake --install matches. The per-config property
+  # suffixes must be UPPERCASE config names or they are ignored.
   foreach(_sjt_cfg IN ITEMS Debug Release RelWithDebInfo MinSizeRel)
+    string(TOUPPER "${_sjt_cfg}" _sjt_cfg_upper)
     set_target_properties(sjt_joystick_toggle_driver PROPERTIES
-      LIBRARY_OUTPUT_DIRECTORY_${_sjt_cfg} ${SJT_DRIVER_BUILD_DIR}/bin/${SJT_DRIVER_PLATFORM}
-      RUNTIME_OUTPUT_DIRECTORY_${_sjt_cfg} ${SJT_DRIVER_BUILD_DIR}/bin/${SJT_DRIVER_PLATFORM})
+      LIBRARY_OUTPUT_DIRECTORY_${_sjt_cfg_upper} ${SJT_DRIVER_BUILD_DIR}/bin/${SJT_DRIVER_PLATFORM}
+      RUNTIME_OUTPUT_DIRECTORY_${_sjt_cfg_upper} ${SJT_DRIVER_BUILD_DIR}/bin/${SJT_DRIVER_PLATFORM})
   endforeach()
   if(MSVC)
     target_compile_options(sjt_joystick_toggle_driver PRIVATE /W4)
