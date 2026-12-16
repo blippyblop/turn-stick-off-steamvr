@@ -71,7 +71,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
 
-      - name: Package zip
+      - name: Stage bundle
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -82,10 +82,42 @@ jobs:
           Copy-Item 'steamvr-joystick-toggle.vrmanifest' $stage
           Copy-Item -Recurse 'build/driver/sjt_joystick_toggle' "$stage/driver"
           Copy-Item 'scripts/install.ps1', 'scripts/uninstall.ps1' "$stage/scripts/"
-          Compress-Archive -Path $stage -DestinationPath 'turn-stick-off-steamvr-windows-x64.zip'
+
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+
+      - name: Build installer exe (ships the prebuilt binaries)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $cands = @(
+            'C:\Program Files (x86)\NSIS\makensis.exe',
+            'C:\Program Files\NSIS\makensis.exe',
+            'C:\ProgramData\chocolatey\bin\makensis.exe'
+          )
+          $makensis = $cands | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $makensis) { throw 'makensis.exe not found after installing NSIS' }
+          $stage = (Resolve-Path 'dist/turn-stick-off-steamvr-windows-x64').Path
+          $out = Join-Path (Get-Location).Path 'dist/turn-stick-off-steamvr-setup-x64.exe'
+          & $makensis "/DSTAGE=$stage" "/DOUTFILE=$out" 'installer\windows\setup.nsi'
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed with exit code $LASTEXITCODE" }
+
+      - name: Package zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # Ship the installer exe alongside the raw bundle in the zip.
+          Copy-Item 'dist/turn-stick-off-steamvr-setup-x64.exe' 'dist/turn-stick-off-steamvr-windows-x64/'
+          Compress-Archive -Path 'dist/turn-stick-off-steamvr-windows-x64' -DestinationPath 'turn-stick-off-steamvr-windows-x64.zip'
 
       - uses: actions/upload-artifact@v4
         with:
           name: turn-stick-off-steamvr-windows-x64
           path: turn-stick-off-steamvr-windows-x64.zip
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turn-stick-off-steamvr-setup-x64
+          path: dist/turn-stick-off-steamvr-setup-x64.exe
           if-no-files-found: error
