@@ -283,27 +283,37 @@ binaries only; the Windows installers (`scripts/install.ps1` /
 `uninstall.ps1`) stay in the repo — build from source on Windows and run
 `install.ps1 -Build` from the repo root.
 
-### Windows EXE installer (`installer/windows/setup.nsi`)
+### Windows EXE installer + uninstaller (`installer/windows/`)
 
-A classic NSIS setup EXE that ships the **prebuilt binaries** — no compiler
-needed on the target machine. It installs per-user (no admin required) to
-`%LOCALAPPDATA%\Programs\TurnStickOff` by default, copies the executable,
-`actions/`, the `.vrmanifest` and the driver, creates a Start-menu shortcut,
-and registers the optional driver with `vrpathreg` when a SteamVR runtime is
-found (warns with the manual command otherwise). Uninstalling removes the
-files and unregisters the driver; the app config directory is kept, matching
-`uninstall.ps1`. Silent mode works: `setup.exe /S`.
+A classic NSIS **setup EXE** that ships the **prebuilt binaries** — no
+compiler needed on the target machine. It installs per-user (no admin
+required) to `%LOCALAPPDATA%\Programs\TurnStickOff` by default, copies the
+executable, `actions/`, the `.vrmanifest` and the driver, creates Start-menu
+shortcuts (app + uninstall), and registers the optional driver with
+`vrpathreg` when a SteamVR runtime is found (warns with the manual command
+otherwise). Uninstalling removes the files and unregisters the driver; the
+app config directory is kept, matching `uninstall.ps1`. Silent mode works:
+`setup.exe /S`.
 
-The EXE is built by the CI workflow (it stages the Windows bundle, runs
-`makensis` over `installer/windows/setup.nsi`, and uploads
-`turn-stick-off-steamvr-setup-x64.exe` plus the platform zips as artifacts).
-To build it by hand on any machine with NSIS:
+There is also a **standalone uninstaller EXE** (`uninstall.nsi` →
+`turn-stick-off-steamvr-uninstall-x64.exe`) that removes an existing
+installation without the setup program: it finds the install directory in
+the registry (falling back to the default per-user location), confirms, then
+runs the same uninstall steps as the generated `Uninstall.exe` (both share
+`common.nsh`). Silent: `turn-stick-off-steamvr-uninstall-x64.exe /S`.
+
+Both EXEs are built by the CI workflow. To build them by hand on any machine
+with NSIS:
 
 ```powershell
-# after producing a staged bundle directory (see the CI "Stage bundle" step)
+# setup: after producing a staged bundle directory (see the CI "Stage bundle" step)
 makensis /DSTAGE="dist\turn-stick-off-steamvr-windows-x64" `
          /DOUTFILE="dist\turn-stick-off-steamvr-setup-x64.exe" `
          installer\windows\setup.nsi
+
+# standalone uninstaller: carries no files, no staging needed
+makensis /DOUTFILE="dist\turn-stick-off-steamvr-uninstall-x64.exe" `
+         installer\windows\uninstall.nsi
 ```
 
 ### CI bundles
@@ -313,8 +323,9 @@ dispatch: it builds and tests on both `ubuntu-latest` and `windows-latest`,
 then uploads one zip per platform — `turn-stick-off-steamvr-linux-x64.zip`
 and `turn-stick-off-steamvr-windows-x64.zip` (each with the platform's
 executable, `actions/`, the manifest, the driver, and its install scripts;
-the Windows zip also contains the setup EXE) — plus the setup EXE as its own
-artifact. Download them from the **Actions** tab of the run.
+the Windows zip also contains the setup + uninstall EXEs) — plus the setup
+EXE and the standalone uninstaller EXE as their own artifacts. Download them
+from the **Actions** tab of the run.
 
 ## SteamVR setup
 
@@ -514,6 +525,8 @@ CMakeLists.txt
 actions/                       SteamVR Input manifest + default bindings
 driver/sjt_joystick_toggle/    Optional virtual controller driver resources
 installer/windows/setup.nsi    NSIS script for the Windows setup EXE
+installer/windows/uninstall.nsi   NSIS script for the standalone uninstaller EXE
+installer/windows/common.nsh   Shared installer/uninstaller helpers
 steamvr-joystick-toggle.vrmanifest   Overlay app manifest (auto-launch)
 scripts/install.sh             Linux/SteamOS installer
 scripts/install.ps1            Windows installer

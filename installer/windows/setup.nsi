@@ -12,6 +12,8 @@
 ;            installer\windows\setup.nsi
 ;
 ; The GitHub Actions workflow (build.yml) does exactly this on every push.
+; The uninstall logic lives in common.nsh and is shared with the standalone
+; uninstaller (installer/windows/uninstall.nsi).
 ;
 ; Silent install/uninstall:  setup.exe /S   |   Uninstall.exe /S
 ; The app config directory (%APPDATA%\steamvr-joystick-toggle) is kept on
@@ -25,16 +27,7 @@
   !define OUTFILE "turn-stick-off-steamvr-setup-x64.exe"
 !endif
 
-!ifndef APP_VERSION
-  !define APP_VERSION "0.1.0"
-!endif
-
-!define APP_NAME "Turn Stick Off"
-!define PROG "steamvr-joystick-toggle"
-!define DRIVER "sjt_joystick_toggle"
-!define REG_KEY "Software\TurnStickOff"
-!define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\TurnStickOff"
-
+!include "common.nsh"
 !include "MUI2.nsh"
 
 Unicode True
@@ -63,98 +56,6 @@ VIAddVersionKey "CompanyName" "blippyblop"
 !insertmacro MUI_LANGUAGE "English"
 
 ; ---------------------------------------------------------------------------
-; Helpers
-; ---------------------------------------------------------------------------
-
-Var VrPathReg          ; FindVrPathReg result ("" when not found)
-Var FL_Out             ; StrFirstLine result
-
-Function .onInit
-  ; Restore the last used install directory, if any.
-  StrCpy $R0 ""
-  ReadRegStr $R0 HKCU "${REG_KEY}" "InstallDir"
-  StrCmp $R0 "" +2
-  StrCpy $INSTDIR $R0
-FunctionEnd
-
-; Extract the text of the first line. In: $R0. Out: $FL_Out.
-Function StrFirstLine
-  StrCpy $FL_Out ""
-  StrCpy $R1 0
-  StrLen $R3 $R0
-  _sfl_loop:
-  StrCmp $R1 $R3 _sfl_done
-  StrCpy $R2 $R0 1 $R1
-  StrCmp $R2 "$\r" _sfl_done
-  StrCmp $R2 "$\n" _sfl_done
-  StrCpy $FL_Out "$FL_Out$R2"
-  IntOp $R1 $R1 + 1
-  Goto _sfl_loop
-  _sfl_done:
-FunctionEnd
-
-; Locate vrpathreg.exe -> $VrPathReg ("" when not found). Candidates:
-; Steam's registry install path, well-known SteamVR locations, then PATH
-; (the same sources scripts/install.ps1 uses).
-Function FindVrPathReg
-  StrCpy $VrPathReg ""
-  StrCpy $R0 ""
-
-  ; 1) Steam's registry install path (HKLM first, then HKCU; both common
-  ;    value names).
-  ReadRegStr $R0 HKLM "SOFTWARE\Valve\Steam" "SteamPath"
-  Call _fvr_try_stem
-  ReadRegStr $R0 HKLM "SOFTWARE\Valve\Steam" "InstallPath"
-  Call _fvr_try_stem
-  ReadRegStr $R0 HKCU "SOFTWARE\Valve\Steam" "SteamPath"
-  Call _fvr_try_stem
-  ReadRegStr $R0 HKCU "SOFTWARE\Valve\Steam" "InstallPath"
-  Call _fvr_try_stem
-  StrCmp $VrPathReg "" 0 _fvr_done
-
-  ; 2) Well-known SteamVR locations.
-  Push "$PROGRAMFILES32\Steam\steamapps\common\SteamVR\bin\win64\vrpathreg.exe"
-  Push "$PROGRAMFILES32\Steam\steamapps\common\SteamVR\bin\win32\vrpathreg.exe"
-  Push "$PROGRAMFILES\Steam\steamapps\common\SteamVR\bin\win64\vrpathreg.exe"
-  Push "$LOCALAPPDATA\Steam\steamapps\common\SteamVR\bin\win64\vrpathreg.exe"
-  _fvr_next:
-  StrCmp $VrPathReg "" 0 _fvr_done
-  Pop $R0
-  IfErrors _fvr_done
-  StrCmp $R0 "" _fvr_done
-  IfFileExists "$R0" 0 _fvr_next
-  StrCpy $VrPathReg $R0
-  Goto _fvr_next
-  _fvr_done:
-
-  ; 3) PATH fallback.
-  StrCmp $VrPathReg "" 0 _fvr_end
-  nsExec::ExecToStack '"$SYSDIR\where.exe" vrpathreg.exe'
-  Pop $R0
-  Pop $R1
-  StrCmp $R0 "0" 0 _fvr_end
-  StrCpy $R0 $R1
-  Call StrFirstLine
-  StrCmp $FL_Out "" _fvr_end
-  IfFileExists "$FL_Out" 0 _fvr_end
-  StrCpy $VrPathReg $FL_Out
-  _fvr_end:
-FunctionEnd
-
-; Internal: try a Steam root ($R0) for win64/win32 vrpathreg.exe.
-Function _fvr_try_stem
-  StrCmp $VrPathReg "" 0 _fvr_stem_ret
-  StrCmp $R0 "" _fvr_stem_ret
-  IfFileExists "$R0\steamapps\common\SteamVR\bin\win64\vrpathreg.exe" 0 +2
-  StrCpy $VrPathReg "$R0\steamapps\common\SteamVR\bin\win64\vrpathreg.exe"
-  Return
-  IfFileExists "$R0\steamapps\common\SteamVR\bin\win32\vrpathreg.exe" 0 +2
-  StrCpy $VrPathReg "$R0\steamapps\common\SteamVR\bin\win32\vrpathreg.exe"
-  _fvr_stem_ret:
-  Return
-FunctionEnd
-
-; ---------------------------------------------------------------------------
 ; Install
 ; ---------------------------------------------------------------------------
 
@@ -173,12 +74,13 @@ Section "${APP_NAME}"
   SetOutPath "$INSTDIR\driver"
   File /r "${STAGE}\driver\"
 
-  ; Start menu shortcut.
-  CreateDirectory "$SMPROGRAMS\Turn Stick Off"
-  CreateShortCut "$SMPROGRAMS\Turn Stick Off\${APP_NAME}.lnk" "$INSTDIR\${PROG}.exe"
-
-  ; Uninstaller + registry entries.
+  ; Start menu shortcuts.
+  CreateDirectory "${MENU_DIR}"
+  CreateShortCut "${MENU_DIR}\${APP_NAME}.lnk" "$INSTDIR\${PROG}.exe"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
+  CreateShortCut "${MENU_DIR}\Uninstall.lnk" "$INSTDIR\Uninstall.exe"
+
+  ; Registry entries.
   WriteRegStr HKCU "${REG_KEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APP_NAME}"
   WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${APP_VERSION}"
@@ -208,29 +110,9 @@ Section "${APP_NAME}"
 SectionEnd
 
 ; ---------------------------------------------------------------------------
-; Uninstall
+; Uninstall (the generated Uninstall.exe runs this section)
 ; ---------------------------------------------------------------------------
 
 Section "Uninstall"
-  ; Deregister the driver (best effort; mirrors scripts/uninstall.ps1).
-  Call FindVrPathReg
-  StrCmp $VrPathReg "" _uninst_done
-  DetailPrint "Unregistering driver with $VrPathReg"
-  nsExec::Exec '"$VrPathReg" removedriver "$INSTDIR\driver\${DRIVER}"'
-  Pop $R0
-  _uninst_done:
-
-  Delete "$INSTDIR\${PROG}.exe"
-  Delete "$INSTDIR\${PROG}.vrmanifest"
-  RMDir /r "$INSTDIR\actions"
-  RMDir /r "$INSTDIR\driver"
-  Delete "$SMPROGRAMS\Turn Stick Off\${APP_NAME}.lnk"
-  RMDir "$SMPROGRAMS\Turn Stick Off"
-  RMDir "$INSTDIR"
-
-  DeleteRegKey HKCU "${UNINST_KEY}"
-  DeleteRegKey HKCU "${REG_KEY}"
-
-  ; The app config directory (%APPDATA%\steamvr-joystick-toggle) is kept on
-  ; purpose, matching scripts/uninstall.ps1 (its --purge removes it).
+  !insertmacro RunUninstallSteps
 SectionEnd
