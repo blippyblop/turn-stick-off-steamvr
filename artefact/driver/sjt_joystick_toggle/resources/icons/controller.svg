@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="64" fill="#181c25"/>
+  <path d="M145 118
+           C104 130 78 170 82 218
+           L103 386
+           C108 426 143 454 181 448
+           C210 443 230 421 256 421
+           C282 421 302 443 331 448
+           C369 454 404 426 409 386
+           L430 218
+           C434 170 408 130 367 118
+           C330 107 296 126 256 126
+           C216 126 182 107 145 118 Z"
+        fill="#2d3442" stroke="#6ee7ff" stroke-width="8"/>
+  <circle cx="150" cy="190" r="54" fill="#11141b" stroke="#6ee7ff" stroke-width="7"/>
+  <circle cx="150" cy="190" r="22" fill="#6ee7ff"/>
+  <circle cx="362" cy="190" r="42" fill="#11141b" stroke="#8b93a7" stroke-width="6"/>
+  <circle cx="256" cy="350" r="26" fill="#11141b" stroke="#8b93a7" stroke-width="6"/>
+  <text x="256" y="482" text-anchor="middle" font-family="sans-serif" font-size="26" fill="#c8d1e0">Joystick Toggle</text>
+</svg>

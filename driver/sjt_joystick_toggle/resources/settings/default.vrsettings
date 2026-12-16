@@ -1,0 +1,15 @@
+{
+  "driver_sjt_joystick_toggle": {
+    "enable": true,
+    "loadPriority": 0,
+    "blocked_by_safe_mode": false,
+    "left_blocked": false,
+    "right_blocked": false,
+    "left_active": false,
+    "right_active": false,
+    "left_x": 0.0,
+    "left_y": 0.0,
+    "right_x": 0.0,
+    "right_y": 0.0
+  }
+}

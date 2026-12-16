@@ -1,0 +1,18 @@
+{
+  "source": "builtin",
+  "applications": [
+    {
+      "app_key": "sjt.steamvr-joystick-toggle",
+      "launch_type": "binary",
+      "binary_path_windows": "steamvr-joystick-toggle.exe",
+      "binary_path_linux": "steamvr-joystick-toggle",
+      "is_dashboard_overlay": true,
+      "strings": {
+        "en_us": {
+          "name": "SteamVR Joystick Toggle",
+          "description": "Toggle VR thumbsticks on and off with configurable gestures."
+        }
+      }
+    }
+  ]
+}

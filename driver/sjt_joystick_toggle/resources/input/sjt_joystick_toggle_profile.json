@@ -1,0 +1,32 @@
+{
+  "jsonid": "input_profile",
+  "controller_type": "sjt_joystick_toggle",
+  "input_bindingui_mode": "controller_handed",
+  "input_bindingui_left": {
+    "image": "{sjt_joystick_toggle}/icons/controller.svg"
+  },
+  "input_bindingui_right": {
+    "image": "{sjt_joystick_toggle}/icons/controller.svg",
+    "transform": "scale(-1, 1)"
+  },
+  "input_source": {
+    "/input/thumbstick": {
+      "type": "joystick",
+      "click": true,
+      "touch": true,
+      "binding_image_point": [150, 190],
+      "order": 1
+    },
+    "/output/haptic": {
+      "type": "haptic",
+      "binding_image_point": [256, 350],
+      "order": 2
+    },
+    "/pose/raw": {
+      "type": "pose",
+      "binding_image_point": [256, 256],
+      "order": 0
+    }
+  },
+  "default_bindings": []
+}

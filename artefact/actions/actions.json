@@ -1,0 +1,87 @@
+{
+  "action_manifest_version": 0,
+  "alias_info": {},
+  "actions": [
+    {
+      "name": "/actions/toggle/in/toggle_both",
+      "type": "boolean",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/toggle/in/toggle_left",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/toggle/in/toggle_right",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/haptic/out/haptic",
+      "type": "vibration",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/block_left/in/left_stick",
+      "type": "vector2",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/block_right/in/right_stick",
+      "type": "vector2",
+      "requirement": "suggested"
+    }
+  ],
+  "action_sets": [
+    {
+      "name": "/actions/toggle",
+      "usage": "single"
+    },
+    {
+      "name": "/actions/haptic",
+      "usage": "single"
+    },
+    {
+      "name": "/actions/block_left",
+      "usage": "single"
+    },
+    {
+      "name": "/actions/block_right",
+      "usage": "single"
+    }
+  ],
+  "default_bindings": [
+    {
+      "controller_type": "frame_controller",
+      "binding_url": "bindings_frame_controller.json"
+    },
+    {
+      "controller_type": "oculus_touch",
+      "binding_url": "bindings_oculus_touch.json"
+    },
+    {
+      "controller_type": "knuckles",
+      "binding_url": "bindings_knuckles.json"
+    },
+    {
+      "controller_type": "vive_controller",
+      "binding_url": "bindings_vive_controller.json"
+    }
+  ],
+  "localization": [
+    {
+      "language_tag": "en_US",
+      "/actions/toggle": "Joystick Toggle",
+      "/actions/toggle/in/toggle_both": "Toggle Both Sticks",
+      "/actions/toggle/in/toggle_left": "Toggle Left Stick",
+      "/actions/toggle/in/toggle_right": "Toggle Right Stick",
+      "/actions/haptic": "Joystick Toggle Haptics",
+      "/actions/haptic/out/haptic": "Toggle Haptic Pulse",
+      "/actions/block_left": "Block Left Stick",
+      "/actions/block_left/in/left_stick": "Left Stick (blocked while disabled)",
+      "/actions/block_right": "Block Right Stick",
+      "/actions/block_right/in/right_stick": "Right Stick (blocked while disabled)"
+    }
+  ]
+}

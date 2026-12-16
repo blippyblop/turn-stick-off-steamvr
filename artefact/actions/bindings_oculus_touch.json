@@ -1,0 +1,79 @@
+{
+  "action_manifest_version": 0,
+  "alias_info": {},
+  "bindings": {
+    "/actions/block_left": {
+      "chords": [],
+      "haptics": [],
+      "poses": [],
+      "skeleton": [],
+      "sources": [
+        {
+          "inputs": {
+            "position": {
+              "output": "/actions/block_left/in/left_stick"
+            }
+          },
+          "mode": "joystick",
+          "path": "/user/hand/left/input/joystick"
+        }
+      ]
+    },
+    "/actions/block_right": {
+      "chords": [],
+      "haptics": [],
+      "poses": [],
+      "skeleton": [],
+      "sources": [
+        {
+          "inputs": {
+            "position": {
+              "output": "/actions/block_right/in/right_stick"
+            }
+          },
+          "mode": "joystick",
+          "path": "/user/hand/right/input/joystick"
+        }
+      ]
+    },
+    "/actions/haptic": {
+      "chords": [],
+      "haptics": [
+        {
+          "output": "/actions/haptic/out/haptic",
+          "path": "/user/hand/left/output/haptic"
+        },
+        {
+          "output": "/actions/haptic/out/haptic",
+          "path": "/user/hand/right/output/haptic"
+        }
+      ],
+      "poses": [],
+      "skeleton": [],
+      "sources": []
+    },
+    "/actions/toggle": {
+      "chords": [],
+      "haptics": [],
+      "poses": [],
+      "skeleton": [],
+      "sources": [
+        {
+          "inputs": {
+            "click": {
+              "output": "/actions/toggle/in/toggle_both"
+            }
+          },
+          "mode": "button",
+          "path": "/user/hand/left/input/x"
+        }
+      ]
+    }
+  },
+  "controller_type": "oculus_touch",
+  "description": "Default bindings for SteamVR Joystick Toggle on Oculus Touch controllers",
+  "interaction_profile": "",
+  "name": "SteamVR Joystick Toggle (Oculus Touch)",
+  "options": {},
+  "simulated_actions": []
+}

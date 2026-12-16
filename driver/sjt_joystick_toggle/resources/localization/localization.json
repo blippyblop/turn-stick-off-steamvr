@@ -1,0 +1,8 @@
+[
+  {
+    "language_tag": "en_US",
+    "sjt_joystick_toggle": "Joystick Toggle Virtual Controller",
+    "/input/thumbstick": "Virtual thumbstick",
+    "/output/haptic": "Virtual haptics"
+  }
+]

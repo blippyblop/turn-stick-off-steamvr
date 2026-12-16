@@ -1,0 +1,8 @@
+# Build outputs (regenerate with cmake; artefact/ holds the committed bundle)
+build/
+
+# Editor / OS junk
+.DS_Store
+*.swp
+*~
+.directory
