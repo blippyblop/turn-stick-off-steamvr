@@ -1,4 +1,4 @@
-# Build outputs (regenerate with cmake; artefact/ holds the committed bundle)
+# Build outputs (regenerate with cmake; artifact/ holds the committed bundle)
 build/
 
 # Editor / OS junk

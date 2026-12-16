@@ -1,5 +1,5 @@
 #!/bin/sh
-# Regenerate artefact/: a self-contained bundle with just the files needed
+# Regenerate artifact/: a self-contained bundle with just the files needed
 # to install SteamVR Joystick Toggle. Run scripts/install.sh from inside the
 # bundle to install it.
 set -eu
@@ -7,13 +7,13 @@ set -eu
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 BUILD_DIR=${SJT_BUILD_DIR:-"$ROOT/build"}
-OUT=${1:-"$ROOT/artefact"}
+OUT=${1:-"$ROOT/artifact"}
 
 PROG=steamvr-joystick-toggle
 DRIVER_NAME=sjt_joystick_toggle
 
 [ -f "$BUILD_DIR/$PROG" ] || {
-  printf 'make_artefact: no built executable at %s/%s; build first\n' \
+  printf 'make_artifact: no built executable at %s/%s; build first\n' \
     "$BUILD_DIR" "$PROG" >&2
   exit 1
 }
@@ -33,7 +33,7 @@ chmod 755 "$OUT/scripts/install.sh" "$OUT/scripts/uninstall.sh"
 if [ -f "$BUILD_DIR/driver/$DRIVER_NAME/driver.vrdrivermanifest" ]; then
   cp -R -- "$BUILD_DIR/driver/$DRIVER_NAME" "$OUT/driver/"
 else
-  printf 'make_artefact: note: driver not built; bundle will have no driver\n' >&2
+  printf 'make_artifact: note: driver not built; bundle will have no driver\n' >&2
 fi
 
 {

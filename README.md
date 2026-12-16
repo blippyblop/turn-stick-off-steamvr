@@ -265,19 +265,19 @@ The installers also accept `--uninstall` / `-Uninstall` (with `--purge` /
 `$XDG_CONFIG_HOME/steamvr-joystick-toggle` (or `~/.config/...`) on Linux,
 `%APPDATA%\steamvr-joystick-toggle` on Windows.
 
-### Prebuilt bundle (`artefact/`)
+### Prebuilt bundle (`artifact/`)
 
-`artefact/` is a self-contained bundle with just the files needed to install:
+`artifact/` is a self-contained bundle with just the files needed to install:
 the executable, `actions/`, the `.vrmanifest`, the driver, and copies of the
 install/uninstall scripts. Install from it directly:
 
 ```sh
-cd artefact
+cd artifact
 ./scripts/install.sh            # or: --prefix DIR
 ./scripts/uninstall.sh          # or: --purge
 ```
 
-Regenerate it from a fresh build with `scripts/make_artefact.sh` (it rebuilds
+Regenerate it from a fresh build with `scripts/make_artifact.sh` (it rebuilds
 nothing; it copies from `build/`). The committed bundle contains linux x86-64
 binaries; Windows users should build and regenerate (or run `install.ps1`
 from a Windows build tree, which also supports the flat bundle layout).
@@ -483,8 +483,8 @@ scripts/install.sh             Linux/SteamOS installer
 scripts/install.ps1            Windows installer
 scripts/uninstall.sh           Linux/SteamOS uninstaller
 scripts/uninstall.ps1          Windows uninstaller
-scripts/make_artefact.sh       Regenerates artefact/ from a build
-artefact/                      Prebuilt install bundle (committed)
+scripts/make_artifact.sh       Regenerates artifact/ from a build
+artifact/                      Prebuilt install bundle (committed)
 src/core/                      Config, gate, gesture detector, paths, toast gfx
 src/vr/                        Dynamic OpenVR loading, IVRInput, IVROverlay
 src/ui/                        Desktop ImGui UI + offscreen VR ImGui panel

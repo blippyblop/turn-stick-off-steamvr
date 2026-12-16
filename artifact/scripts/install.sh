@@ -188,7 +188,7 @@ fi
 
 SRC_BIN="$BUILD_DIR/$PROG"
 if [ ! -f "$SRC_BIN" ] && [ -f "$ROOT/$PROG" ]; then
-  # Flat bundle layout (e.g. an artefact/ release folder) with no build/.
+  # Flat bundle layout (e.g. an artifact/ release folder) with no build/.
   SRC_BIN="$ROOT/$PROG"
 fi
 [ -f "$SRC_BIN" ] || die "built executable not found at $SRC_BIN; run with --build or build first"
@@ -216,7 +216,7 @@ cp -f -- "$ROOT/$PROG.vrmanifest" "$LIB_DIR/$PROG.vrmanifest"
 # register its directory with vrpathreg so SteamVR loads it.
 DRIVER_SRC="$BUILD_DIR/driver/$DRIVER_NAME"
 if [ ! -f "$DRIVER_SRC/driver.vrdrivermanifest" ]; then
-  # Flat bundle layout (e.g. an artefact/ release folder) with no build/.
+  # Flat bundle layout (e.g. an artifact/ release folder) with no build/.
   # Require a manifest AND a platform binary, so the resource-only driver
   # sources in the repo tree are not mistaken for a built driver.
   _alt_driver="$ROOT/driver/$DRIVER_NAME"

@@ -207,7 +207,7 @@ $exeCandidates = @(
     (Join-Path (Join-Path $BuildDir 'RelWithDebInfo') "$Prog.exe"),
     (Join-Path $BuildDir "$Prog.exe"),
     (Join-Path (Join-Path $BuildDir 'Debug') "$Prog.exe"),
-    # Flat bundle layout (e.g. an artefact\ release folder) with no build\.
+    # Flat bundle layout (e.g. an artifact\ release folder) with no build\.
     (Join-Path $Root "$Prog.exe")
 )
 $sourceExe = $null
@@ -244,7 +244,7 @@ Copy-Item -LiteralPath $sourceManifest -Destination (Join-Path $InstallDir "$Pro
 # register its directory with vrpathreg so SteamVR loads it.
 $sourceDriver = Join-Path $BuildDir "driver\$DriverName"
 if (-not (Test-Path -LiteralPath (Join-Path $sourceDriver 'driver.vrdrivermanifest') -PathType Leaf)) {
-    # Flat bundle layout (e.g. an artefact\ release folder) with no build\.
+    # Flat bundle layout (e.g. an artifact\ release folder) with no build\.
     # Require a manifest AND a platform binary so the resource-only driver
     # sources in the repo tree are not mistaken for a built driver.
     $altDriver = Join-Path $Root "driver\$DriverName"
