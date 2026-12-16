@@ -19,6 +19,11 @@
 ; The app config directory (%APPDATA%\steamvr-joystick-toggle) is kept on
 ; uninstall, matching scripts/uninstall.ps1 (use its --purge to remove it).
 
+; Must precede every !include: NSIS locks the target charset/stub once any
+; data (Var/Function/File) has been emitted. Same for the compressor.
+Unicode True
+SetCompressor /SOLID lzma
+
 !ifndef STAGE
   !error "STAGE is not defined. Build with: makensis /DSTAGE=<staged bundle dir> /DOUTFILE=<output exe> installer\windows\setup.nsi"
 !endif
@@ -30,12 +35,10 @@
 !include "common.nsh"
 !include "MUI2.nsh"
 
-Unicode True
 Name "${APP_NAME}"
 OutFile "${OUTFILE}"
 InstallDir "$LOCALAPPDATA\Programs\TurnStickOff"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
 
 VIProductVersion "${APP_VERSION}.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
@@ -43,6 +46,7 @@ VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "FileVersion" "${APP_VERSION}"
 VIAddVersionKey "FileDescription" "${APP_NAME}: SteamVR thumbstick toggle installer"
 VIAddVersionKey "CompanyName" "blippyblop"
+VIAddVersionKey "LegalCopyright" "Copyright (C) blippyblop"
 
 !define MUI_FINISHPAGE_RUN "$INSTDIR\${PROG}.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Launch ${APP_NAME}"
@@ -93,7 +97,7 @@ Section "${APP_NAME}"
 
   ; Optional driver: register it with vrpathreg when a SteamVR runtime is
   ; present (best effort; mirrors scripts/install.ps1).
-  Call FindVrPathReg
+  !insertmacro FvrSearchBody
   StrCmp $VrPathReg "" _inst_no_runtime
   DetailPrint "Registering driver with $VrPathReg"
   nsExec::ExecToStack '"$VrPathReg" adddriver "$INSTDIR\driver\${DRIVER}"'

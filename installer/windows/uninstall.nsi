@@ -17,17 +17,24 @@
 ; The GitHub Actions workflow (build.yml) builds it on every push.
 ; Silent mode:  turn-stick-off-steamvr-uninstall-x64.exe /S
 
+; Must precede every !include: NSIS locks the target charset/stub once any
+; data (Var/Function/File) has been emitted. Same for the compressor.
+Unicode True
+SetCompressor /SOLID lzma
+
 !ifndef OUTFILE
   !define OUTFILE "turn-stick-off-steamvr-uninstall-x64.exe"
 !endif
 
 !include "common.nsh"
 
-Unicode True
 Name "${APP_NAME} Uninstaller"
 OutFile "${OUTFILE}"
+; Fallback when the registry entry is gone; the setup installer's directory
+; (written to HKCU\Software\TurnStickOff\InstallDir) takes precedence via
+; common.nsh's .onInit.
+InstallDir "$LOCALAPPDATA\Programs\TurnStickOff"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
 
 VIProductVersion "${APP_VERSION}.0"
 VIAddVersionKey "ProductName" "${APP_NAME}"
@@ -35,6 +42,7 @@ VIAddVersionKey "ProductVersion" "${APP_VERSION}"
 VIAddVersionKey "FileVersion" "${APP_VERSION}"
 VIAddVersionKey "FileDescription" "${APP_NAME} uninstaller"
 VIAddVersionKey "CompanyName" "blippyblop"
+VIAddVersionKey "LegalCopyright" "Copyright (C) blippyblop"
 
 Section "${APP_NAME} Uninstall"
   IfFileExists "$INSTDIR\${PROG}.exe" 0 _su_not_installed
