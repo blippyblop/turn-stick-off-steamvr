@@ -154,6 +154,15 @@ if(SJT_BUILD_DRIVER)
     POSITION_INDEPENDENT_CODE ON
     LIBRARY_OUTPUT_DIRECTORY ${SJT_DRIVER_BUILD_DIR}/bin/${SJT_DRIVER_PLATFORM}
     RUNTIME_OUTPUT_DIRECTORY ${SJT_DRIVER_BUILD_DIR}/bin/${SJT_DRIVER_PLATFORM})
+  # Multi-config generators (MSVC) append /<CONFIG> to the plain output
+  # directory properties; pin every config to the same directory so the
+  # driver binary lands exactly where SteamVR looks for it (bin/<platform>/
+  # driver_<name>.*) and cmake --install matches.
+  foreach(_sjt_cfg IN ITEMS Debug Release RelWithDebInfo MinSizeRel)
+    set_target_properties(sjt_joystick_toggle_driver PROPERTIES
+      LIBRARY_OUTPUT_DIRECTORY_${_sjt_cfg} ${SJT_DRIVER_BUILD_DIR}/bin/${SJT_DRIVER_PLATFORM}
+      RUNTIME_OUTPUT_DIRECTORY_${_sjt_cfg} ${SJT_DRIVER_BUILD_DIR}/bin/${SJT_DRIVER_PLATFORM})
+  endforeach()
   if(MSVC)
     target_compile_options(sjt_joystick_toggle_driver PRIVATE /W4)
   else()

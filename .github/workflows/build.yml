@@ -41,11 +41,11 @@ jobs:
         run: |
           set -eu
           STAGE=dist/turn-stick-off-steamvr-linux-x64
-          mkdir -p "$STAGE/scripts"
+          mkdir -p "$STAGE/scripts" "$STAGE/driver"
           cp build/steamvr-joystick-toggle "$STAGE/"
           cp -R actions "$STAGE/actions"
           cp steamvr-joystick-toggle.vrmanifest "$STAGE/"
-          cp -R build/driver/sjt_joystick_toggle "$STAGE/driver"
+          cp -R build/driver/sjt_joystick_toggle "$STAGE/driver/"
           cp scripts/install.sh scripts/uninstall.sh "$STAGE/scripts/"
           chmod 755 "$STAGE/steamvr-joystick-toggle" "$STAGE/scripts/install.sh" "$STAGE/scripts/uninstall.sh"
           (cd dist && zip -qr turn-stick-off-steamvr-linux-x64.zip turn-stick-off-steamvr-linux-x64)
@@ -76,11 +76,11 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $stage = 'dist/turn-stick-off-steamvr-windows-x64'
-          New-Item -ItemType Directory -Force -Path "$stage/scripts" | Out-Null
+          New-Item -ItemType Directory -Force -Path "$stage/scripts", "$stage/driver" | Out-Null
           Copy-Item 'build/Release/steamvr-joystick-toggle.exe' $stage
           Copy-Item -Recurse 'actions' "$stage/actions"
           Copy-Item 'steamvr-joystick-toggle.vrmanifest' $stage
-          Copy-Item -Recurse 'build/driver/sjt_joystick_toggle' "$stage/driver"
+          Copy-Item -Recurse 'build/driver/sjt_joystick_toggle' "$stage/driver/"
           Copy-Item 'scripts/install.ps1', 'scripts/uninstall.ps1' "$stage/scripts/"
 
       - name: Install NSIS
