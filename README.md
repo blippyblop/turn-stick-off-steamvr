@@ -268,8 +268,8 @@ The installers also accept `--uninstall` / `-Uninstall` (with `--purge` /
 ### Prebuilt bundle (`artifact/`)
 
 `artifact/` is a self-contained bundle with just the files needed to install:
-the executable, `actions/`, the `.vrmanifest`, the driver, and copies of the
-install/uninstall scripts. Install from it directly:
+the executable, `actions/`, the `.vrmanifest`, the optional driver, and the
+Linux install/uninstall scripts. Nothing else. Install from it directly:
 
 ```sh
 cd artifact
@@ -279,8 +279,9 @@ cd artifact
 
 Regenerate it from a fresh build with `scripts/make_artifact.sh` (it rebuilds
 nothing; it copies from `build/`). The committed bundle contains linux x86-64
-binaries; Windows users should build and regenerate (or run `install.ps1`
-from a Windows build tree, which also supports the flat bundle layout).
+binaries only; the Windows installers (`scripts/install.ps1` /
+`uninstall.ps1`) stay in the repo — build from source on Windows and run
+`install.ps1 -Build` from the repo root.
 
 ## SteamVR setup
 
