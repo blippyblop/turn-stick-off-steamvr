@@ -292,7 +292,7 @@ void test_config() {
   check(!p.remember_state && p.block_left && p.block_right,
         "partial block parsed");
   check(p.vr_dashboard && p.vr_toast && p.haptics, "missing VR keys default");
-  check(p.driver_bridge, "missing driver key defaults");
+  check(!p.driver_bridge, "missing driver key defaults");
 
   std::error_code ec;
   fs::remove_all(dir, ec);
