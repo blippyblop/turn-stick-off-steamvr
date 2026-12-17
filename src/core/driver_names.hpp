@@ -9,6 +9,7 @@ inline constexpr const char* kControllerType = "sjt_joystick_toggle";
 inline constexpr const char* kSettingsSection = "driver_sjt_joystick_toggle";
 
 // Keys written by the overlay app and read by the driver.
+inline constexpr const char* kVirtualEnabledKey = "virtual_enabled";
 inline constexpr const char* kLeftBlockedKey = "left_blocked";
 inline constexpr const char* kRightBlockedKey = "right_blocked";
 inline constexpr const char* kLeftXKey = "left_x";

@@ -6,13 +6,15 @@ Installs or uninstalls SteamVR Joystick Toggle on Windows.
 .DESCRIPTION
 Copies steamvr-joystick-toggle.exe, actions\,
 steamvr-joystick-toggle.vrmanifest, and (when built) the optional
-sjt_joystick_toggle virtual controller driver to an install directory,
-and registers the driver with vrpathreg when a SteamVR runtime is found.
+sjt_joystick_toggle virtual controller driver to an install directory.
+The driver is opt-in: with -Driver it is registered with vrpathreg when a
+SteamVR runtime is found; without it only the driver files are installed.
 #>
 [CmdletBinding()]
 param(
     [string]$Prefix = '',
     [switch]$Build,
+    [switch]$Driver,
     [switch]$Uninstall,
     [switch]$Purge,
     [switch]$Help
@@ -263,12 +265,14 @@ if (Test-Path -LiteralPath (Join-Path $sourceDriver 'driver.vrdrivermanifest') -
     }
     Copy-Item -LiteralPath $sourceDriver -Destination $destDriver -Recurse -Force
     $driverInstalled = $true
-    $vrpathreg = Find-VrPathReg
-    if ($vrpathreg) {
-        & $vrpathreg adddriver $destDriver 2>$null | Out-Null
-        $driverRegistered = ($LASTEXITCODE -eq 0)
-        if (-not $driverRegistered) {
-            Write-Warning "vrpathreg adddriver failed; register manually: `n  $($vrpathreg) adddriver $destDriver"
+    if ($Driver) {
+        $vrpathreg = Find-VrPathReg
+        if ($vrpathreg) {
+            & $vrpathreg adddriver $destDriver 2>$null | Out-Null
+            $driverRegistered = ($LASTEXITCODE -eq 0)
+            if (-not $driverRegistered) {
+                Write-Warning "vrpathreg adddriver failed; register manually: `n  $($vrpathreg) adddriver $destDriver"
+            }
         }
     }
 }
@@ -281,6 +285,10 @@ if ($driverInstalled) {
     Write-Host "  driver:     $destDriver"
     if ($driverRegistered) {
         Write-Host "  registered: $DriverName via vrpathreg (restart SteamVR to load it)"
+    }
+    elseif (-not $Driver) {
+        Write-Host "  note: not registered with SteamVR (optional; re-run with"
+        Write-Host "        -Driver, or: vrpathreg adddriver $destDriver)"
     }
     else {
         Write-Host "  note: vrpathreg not found or failed; if SteamVR does not pick"

@@ -13,6 +13,7 @@ PREFIX=${PREFIX:-"$HOME/.local"}
 DO_BUILD=0
 DO_UNINSTALL=0
 DO_PURGE=0
+WITH_DRIVER=0
 
 usage() {
   cat <<EOF
@@ -23,12 +24,14 @@ steamvr-joystick-toggle.vrmanifest, and (when built) the optional
 $DRIVER_NAME virtual controller driver into \$PREFIX/lib/$APP_DIR, and
 symlinks \$PREFIX/bin/$PROG to the executable.
 
-If a SteamVR runtime is found, the driver directory is also registered
-with vrpathreg so SteamVR loads it automatically.
+The driver is opt-in: with --driver its directory is also registered
+with vrpathreg (when a SteamVR runtime is found) so SteamVR loads it.
+Without --driver only the driver files are installed.
 
 Options:
   --prefix DIR    Install prefix (default: \$HOME/.local, or \$PREFIX if set)
   --build         Build first with CMake in $BUILD_DIR
+  --driver        Register the optional driver with vrpathreg (opt-in)
   --uninstall     Remove installed files (keeps your config file)
   --purge         With --uninstall: also remove the config directory
   -h, --help      Show this help and exit
@@ -104,6 +107,10 @@ while [ $# -gt 0 ]; do
       ;;
     --build)
       DO_BUILD=1
+      shift
+      ;;
+    --driver)
+      WITH_DRIVER=1
       shift
       ;;
     --uninstall)
@@ -227,11 +234,14 @@ if [ ! -f "$DRIVER_SRC/driver.vrdrivermanifest" ]; then
 fi
 DRIVER_DEST="$LIB_DIR/driver/$DRIVER_NAME"
 DRIVER_REGISTERED=0
+DRIVER_SKIPPED=0
 if [ -f "$DRIVER_SRC/driver.vrdrivermanifest" ]; then
   rm -rf -- "$LIB_DIR/driver"
   mkdir -p -- "$LIB_DIR/driver"
   cp -R -- "$DRIVER_SRC" "$DRIVER_DEST"
-  if _vrpathreg=$(find_vrpathreg); then
+  if [ "$WITH_DRIVER" -ne 1 ]; then
+    DRIVER_SKIPPED=1
+  elif _vrpathreg=$(find_vrpathreg); then
     if "$_vrpathreg" adddriver "$DRIVER_DEST" >/dev/null 2>&1; then
       DRIVER_REGISTERED=1
     else
@@ -254,6 +264,9 @@ if [ -f "$DRIVER_DEST/driver.vrdrivermanifest" ]; then
   if [ "$DRIVER_REGISTERED" -eq 1 ]; then
     printf '  registered: %s via vrpathreg (restart SteamVR to load it)\n' \
       "$DRIVER_NAME"
+  elif [ "$DRIVER_SKIPPED" -eq 1 ]; then
+    printf 'Note: not registered with SteamVR (optional; re-run with --driver,\n'
+    printf '      or: vrpathreg adddriver %s)\n' "$DRIVER_DEST"
   else
     printf 'Note: vrpathreg not found or failed; if SteamVR does not pick the\n'
     printf '      driver up, register it manually:\n'

@@ -33,8 +33,11 @@ struct Config {
   bool vr_toast = true;
   bool haptics = true;
   // Publish stick state through IVRSettings for the optional virtual
-  // controller driver.
-  bool driver_bridge = true;
+  // controller driver. The driver only creates its virtual controllers
+  // when this is on (it reads the key at its own startup), so the default
+  // is off: the optional driver never competes for hand roles unless the
+  // user asks for it.
+  bool driver_bridge = false;
   // Escape hatch: raw overlay buffers are submitted top-down by default.
   // Flip this if your SteamVR build shows the panel upside-down.
   bool vr_flip_vertical = false;

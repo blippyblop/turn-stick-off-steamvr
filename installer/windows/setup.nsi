@@ -95,8 +95,11 @@ Section "${APP_NAME}"
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
 
-  ; Optional driver: register it with vrpathreg when a SteamVR runtime is
-  ; present (best effort; mirrors scripts/install.ps1).
+  ; Optional driver: ask before registering (default: no). Its virtual
+  ; controllers compete with the physical controllers for the per-hand
+  ; "active controller" slot, so this stays opt-in; the app's "mirror stick
+  ; state" toggle additionally keeps the driver dormant until enabled.
+  MessageBox MB_YESNO|MB_ICONQUESTION "Register the optional virtual-controller driver with SteamVR now?$\r$\n$\r$\nIt mirrors your thumbstick state for titles where the overlay route does not reach, but its virtual controllers can compete with your physical ones for the hand roles.$\r$\n$\r$\nYou can change this later in the Turn Stick Off app." /SD IDNO IDNO _inst_drv_skip
   !insertmacro FvrSearchBody
   StrCmp $VrPathReg "" _inst_no_runtime
   DetailPrint "Registering driver with $VrPathReg"
@@ -110,6 +113,9 @@ Section "${APP_NAME}"
   _inst_no_runtime:
   DetailPrint "vrpathreg not found; skipping driver registration"
   MessageBox MB_OK|MB_ICONINFORMATION "No SteamVR runtime found, so the optional virtual-controller driver was not registered.$\r$\n$\r$\nAfter installing SteamVR, register it with:$\r$\nvrpathreg adddriver $INSTDIR\driver\${DRIVER}" /SD IDOK
+  Goto _inst_reg_done
+  _inst_drv_skip:
+  DetailPrint "Driver registration skipped (user declined)"
   _inst_reg_done:
 SectionEnd
 

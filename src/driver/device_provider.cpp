@@ -95,6 +95,7 @@ RuntimeState ReadRuntimeState() {
 
   state.left_blocked = get_bool(kLeftBlockedKey, false);
   state.right_blocked = get_bool(kRightBlockedKey, false);
+  state.virtual_enabled = get_bool(kVirtualEnabledKey, false);
   state.left_active = get_bool(kLeftActiveKey, false);
   state.right_active = get_bool(kRightActiveKey, false);
   state.left_x = get_float(kLeftXKey, 0.0f);
@@ -147,6 +148,20 @@ vr::EVRInitError JoystickToggleDeviceProvider::Init(
       vr::TrackedControllerRole_LeftHand);
   right_ = std::make_unique<VirtualController>(
       vr::TrackedControllerRole_RightHand);
+
+  // Only one controller per hand role is "active" at a time and the
+  // application receives input from that one only, so the virtual
+  // controllers compete with the physical ones for the hand roles. They
+  // are therefore created only when the overlay app has enabled the driver
+  // bridge (virtual_enabled). There is no device-removal API, so this gate
+  // is read once here; toggling it in the app applies on the next SteamVR
+  // start. While dormant the controllers exist but are never activated,
+  // so their pose/input updates are no-ops.
+  const RuntimeState init_state = ReadRuntimeState();
+  if (!init_state.virtual_enabled) {
+    Log("Joystick Toggle driver loaded (dormant: virtual_enabled=false)");
+    return vr::VRInitError_None;
+  }
 
   if (!vr::VRServerDriverHost()->TrackedDeviceAdded(
           left_->serial_number().c_str(), vr::TrackedDeviceClass_Controller,

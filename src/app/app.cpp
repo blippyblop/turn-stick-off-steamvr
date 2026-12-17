@@ -323,6 +323,8 @@ bool App::try_connect_vr(double now_ms) {
   driver_published_right_y_ = 0.0f;
   driver_published_left_active_ = false;
   driver_published_right_active_ = false;
+  driver_virtual_synced_ = false;
+  driver_published_virtual_enabled_ = false;
   refresh_bindings(now_ms);
   refresh_autostart();
   refresh_driver();
@@ -494,6 +496,18 @@ void App::sync_driver_settings(double now_ms) {
     }
     return true;
   };
+
+  // Keep virtual_enabled in sync with the bridge setting. The driver reads
+  // that key only at its own startup (there is no device-removal API), so
+  // changes apply on the next SteamVR start. Synced before the bridge
+  // early-return so turning the bridge off also clears the key.
+  if (!driver_virtual_synced_ ||
+      driver_published_virtual_enabled_ != st_.cfg.driver_bridge) {
+    if (set_bool(driver::kVirtualEnabledKey, st_.cfg.driver_bridge)) {
+      driver_published_virtual_enabled_ = st_.cfg.driver_bridge;
+      driver_virtual_synced_ = true;
+    }
+  }
 
   if (!st_.cfg.driver_bridge) {
     // Release a stick that was blocked before the bridge was turned off.

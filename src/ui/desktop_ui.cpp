@@ -153,6 +153,11 @@ UiCommands draw_desktop(AppState& st) {
   if (changed) st.config_dirty = true;
   ImGui::PushTextWrapPos(0.0f);
   ImGui::TextDisabled(
+      "The driver creates its virtual controllers at SteamVR startup; "
+      "restart SteamVR after changing this.");
+  ImGui::PopTextWrapPos();
+  ImGui::PushTextWrapPos(0.0f);
+  ImGui::TextDisabled(
       "%s", st.driver_status.c_str());
   if (!st.driver_error.empty()) {
     ImGui::TextColored(kColorBlocked, "%s", st.driver_error.c_str());

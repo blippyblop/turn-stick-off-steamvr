@@ -102,6 +102,8 @@ private:
   float driver_published_right_y_ = 0.0f;
   bool driver_published_left_active_ = false;
   bool driver_published_right_active_ = false;
+  bool driver_virtual_synced_ = false;
+  bool driver_published_virtual_enabled_ = false;
 
   bool vr_panel_rendered_ = false;
   double last_vr_panel_render_ms_ = 0.0;

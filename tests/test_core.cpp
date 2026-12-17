@@ -203,7 +203,7 @@ void test_config() {
         "default gesture timings");
   check(d.vr_dashboard && d.vr_toast && d.haptics && !d.vr_flip_vertical,
         "default VR config");
-  check(d.driver_bridge, "default driver bridge");
+  check(!d.driver_bridge, "default driver bridge off");
 
   Config c;
   c.double_press_ms = -50;

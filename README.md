@@ -35,8 +35,8 @@ UI.
 
 The addon is an OpenVR overlay application (`VRApplication_Overlay`). The
 primary mechanism does not touch or replace any controller driver; an optional
-companion driver (built by default, registered only if you install it — see
-below) can additionally provide device-level gating.
+companion driver (built by default, but registered only when you ask for it —
+see below) can additionally provide device-level gating.
 
 Action manifest: [`actions/actions.json`](actions/actions.json).
 
@@ -104,16 +104,25 @@ state through SteamVR's shared settings store (`IVRSettings`):
 2. The driver reads those keys every frame and updates its virtual
    controllers' input components accordingly.
 
+The app mirrors its bridge setting into the driver settings as
+`virtual_enabled`. The driver reads that key once, when SteamVR starts it,
+and only creates its virtual controllers when it is true — with the bridge
+off (the default) a registered driver stays dormant. There is no
+device-removal API in OpenVR, so toggling the bridge applies on the next
+SteamVR start.
+
 The driver is registered as `alwaysActivate: true` with
 `prefersUpperDeviceIndices: true`, so SteamVR activates it even when another
-driver provides the HMD, and the virtual controllers do not automatically
-displace the physical hands in hand-assignment heuristics.
+driver provides the HMD.
 
 ### Installing and enabling the driver
 
-`scripts/install.sh` / `scripts/install.ps1` copy the built driver directory
+The driver is opt-in. `scripts/install.sh --driver` /
+`scripts/install.ps1 -Driver` copy the built driver directory
 (`build/driver/sjt_joystick_toggle/`) into the install prefix and register it
-with `vrpathreg` when a SteamVR runtime is found:
+with `vrpathreg`; the Windows EXE installer asks before registering
+(default: no). Without the flag the driver files are installed but not
+registered. The manual command is:
 
 ```sh
 vrpathreg adddriver <prefix>/lib/steamvr-joystick-toggle/driver/sjt_joystick_toggle
@@ -121,14 +130,16 @@ vrpathreg adddriver <prefix>/lib/steamvr-joystick-toggle/driver/sjt_joystick_tog
 
 (Windows equivalent: `vrpathreg.exe adddriver <dir>` from the SteamVR runtime's
 `bin\win64` folder.) Restart SteamVR afterwards; the driver appears in the
-diagnostics as **virtual controller driver installed**. You can also register
-it manually, or uninstall with `vrpathreg removedriver <dir>` (the installers
-do this for you on `--uninstall` / `-Uninstall`).
+diagnostics as **virtual controller driver installed**. Remove it again with
+`vrpathreg removedriver <dir>` (the installers do this on `--uninstall` /
+`-Uninstall`).
 
 In the desktop UI, **Mirror stick state to virtual controller driver**
-(config key `driver.bridge`, default on) enables/disables the state
-publication. With the bridge off the driver keeps running but reports neutral
-sticks.
+(config key `driver.bridge`, default **off**) enables/disables the state
+publication. The app mirrors it into the driver settings as `virtual_enabled`;
+the driver only creates its virtual controllers at SteamVR startup when that
+key is true, so a registered driver stays dormant until you turn the bridge
+on. Changes apply on the next SteamVR start.
 
 ### Driver limitations (prototype)
 
@@ -138,9 +149,13 @@ sticks.
   controller's raw tracked-device pose; games that apply their own
   controller-model offsets or use skeletal input may see the virtual device
   differently than the physical one.
-- **Hand priority is unverified.** `prefersUpperDeviceIndices` should keep the
-  physical hands assigned first, but whether some runtimes still prefer the
-  virtual devices needs on-device confirmation.
+- **Hand roles are contested — confirmed on hardware.** Only one controller
+  per hand role is "active" at a time and receives input; in a Frame + PCVR
+  setup the virtual controllers displaced the physical ones (the physical
+  controllers degraded to generic gamepads and games lost all input), despite
+  `prefersUpperDeviceIndices: true`. This is why the driver is now opt-in
+  end-to-end: registered only on request, and dormant until the bridge is
+  enabled.
 - The driver only changes what the *virtual* devices report; it does not
   suppress the physical devices' own thumbstick values. Use it alongside the
   overlay priority mechanism, or in titles where the overlay route does not
@@ -239,9 +254,10 @@ vrpathreg adddriver <dir>/driver/sjt_joystick_toggle
 This copies the executable, `actions\`, `steamvr-joystick-toggle.vrmanifest`,
 and (when built) `driver\sjt_joystick_toggle\` to
 `%LOCALAPPDATA%\Programs\SteamVRJoystickToggle\` (or the directory given with
-`-Prefix DIR`). If `vrpathreg.exe` is found it registers the driver
-automatically (restart SteamVR to load it); otherwise it prints the manual
-command.
+`-Prefix DIR`). With `-Driver`, and if `vrpathreg.exe` is found, it registers
+the driver (restart SteamVR to load it); otherwise it prints the manual
+command. Without `-Driver` the driver files are installed but not registered
+(the driver is opt-in).
 
 ### Uninstall
 
@@ -445,8 +461,9 @@ Example config:
 
 `block.left` and `block.right` are only restored from disk when
 `block.remember` is `true`; otherwise they are cleared on startup and when
-saved. `driver.bridge` controls whether stick state is published to the
-optional virtual controller driver (see
+saved. `driver.bridge` (default `false`) controls whether stick state is
+published to the optional virtual controller driver, and whether that driver
+creates its virtual controllers at SteamVR startup (see
 [Optional virtual controller driver](#optional-virtual-controller-driver)).
 
 ## CLI

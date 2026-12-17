@@ -5,6 +5,7 @@
 namespace sjt::driver {
 
 struct RuntimeState {
+  bool virtual_enabled = false;
   bool left_blocked = false;
   bool right_blocked = false;
   bool left_active = false;
